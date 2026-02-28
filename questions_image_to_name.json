@@ -1,0 +1,58 @@
+[
+    {
+        "id": 1,
+        "image": "./images/eiffel_tower.jpg",
+        "question": "Name this landmark",
+        "options": {
+            "A": "Eiffel Tower, Paris",
+            "B": "Burj Khalifa, Dubai",
+            "C": "Colosseum, Rome",
+            "D": "Big Ben, London"
+        },
+        "answer": "A",
+        "domain": "LANDMARKS",
+        "level": "easy"
+    },
+    {
+        "id": 2,
+        "image": "./images/tesla.jpg",
+        "question": "Who is this person?",
+        "options": {
+            "A": "Thomas Edison",
+            "B": "Nikola Tesla",
+            "C": "Albert Einstein",
+            "D": "Isaac Newton"
+        },
+        "answer": "B",
+        "domain": "PERSONALITIES",
+        "level": "medium"
+    },
+    {
+        "id": 3,
+        "image": "./images/python_logo.png",
+        "question": "Identify this programming language logo",
+        "options": {
+            "A": "Java",
+            "B": "Ruby",
+            "C": "Python",
+            "D": "Kotlin"
+        },
+        "answer": "C",
+        "domain": "TECH",
+        "level": "easy"
+    },
+    {
+        "id": 4,
+        "image": "./images/chandrayaan3.jpg",
+        "question": "Name this space mission",
+        "options": {
+            "A": "Mangalyaan",
+            "B": "ISRO PSLV-C37",
+            "C": "Chandrayaan-3",
+            "D": "Aditya-L1"
+        },
+        "answer": "C",
+        "domain": "SPACE",
+        "level": "hard"
+    }
+]

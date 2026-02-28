@@ -1,0 +1,3046 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Competition</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap"
+    rel="stylesheet">
+  <style>
+    /* ═══════════════════════════════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════════════════════════════ */
+    :root {
+      --bg: #020810;
+      --bg2: #060d1a;
+      --surface: #0a1628;
+      --surface2: #0f1f38;
+      --border: #162847;
+      --border2: #1e3660;
+      --cyan: #00d4ff;
+      --cyan-dim: rgba(0, 212, 255, 0.15);
+      --pink: #ff2d78;
+      --green: #00ff9d;
+      --gold: #ffd700;
+      --silver: #c0c0c0;
+      --bronze: #cd7f32;
+      --amber: #ffaa00;
+      --red: #ff3860;
+      --text: #deeeff;
+      --text-dim: #5a7fa8;
+      --text-mid: #9ab8d8;
+      --glow-c: rgba(0, 212, 255, 0.35);
+      --glow-p: rgba(255, 45, 120, 0.35);
+      --glow-g: rgba(0, 255, 157, 0.35);
+      --font-hd: 'Orbitron', monospace;
+      --font-bd: 'Rajdhani', sans-serif;
+      --font-mn: 'Share Tech Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      font-family: var(--font-bd);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+    }
+
+    /* Grid bg */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 212, 255, .025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 212, 255, .025) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 20% 0%, rgba(0, 212, 255, .06) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 60% at 80% 100%, rgba(255, 45, 120, .05) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+   SCREEN SYSTEM
+═══════════════════════════════════════════════════════════ */
+    .screen {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+      animation: screenIn .4s ease both;
+    }
+
+    .screen.hidden {
+      display: none !important;
+    }
+
+    @keyframes screenIn {
+      from {
+        opacity: 0;
+        transform: translateY(16px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+   TYPOGRAPHY
+═══════════════════════════════════════════════════════════ */
+    .hd-xl {
+      font-family: var(--font-hd);
+      font-size: clamp(2.8rem, 6vw, 5.5rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: .04em;
+    }
+
+    .hd-lg {
+      font-family: var(--font-hd);
+      font-size: clamp(1.6rem, 3vw, 2.8rem);
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .hd-md {
+      font-family: var(--font-hd);
+      font-size: clamp(1rem, 2vw, 1.5rem);
+      font-weight: 600;
+    }
+
+    .hd-sm {
+      font-family: var(--font-hd);
+      font-size: .85rem;
+      font-weight: 600;
+      letter-spacing: .12em;
+    }
+
+    .mono {
+      font-family: var(--font-mn);
+      font-size: .78rem;
+      letter-spacing: .15em;
+    }
+
+    .body-lg {
+      font-family: var(--font-bd);
+      font-size: 1.1rem;
+      font-weight: 500;
+    }
+
+    .body-md {
+      font-family: var(--font-bd);
+      font-size: .95rem;
+    }
+
+    .grad-text {
+      background: linear-gradient(135deg, var(--cyan) 0%, #4af fff 40%, var(--pink) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .grad-text-full {
+      background: linear-gradient(135deg, var(--cyan), #7c6fff, var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 0 24px rgba(0, 212, 255, .4));
+    }
+
+    .text-cyan {
+      color: var(--cyan);
+    }
+
+    .text-green {
+      color: var(--green);
+    }
+
+    .text-pink {
+      color: var(--pink);
+    }
+
+    .text-amber {
+      color: var(--amber);
+    }
+
+    .text-dim {
+      color: var(--text-dim);
+    }
+
+    .text-mid {
+      color: var(--text-mid);
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+   PANEL / CARD
+═══════════════════════════════════════════════════════════ */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 28px 32px;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+    }
+
+    .panel-max {
+      max-width: 640px;
+    }
+
+    .panel-wide {
+      max-width: 860px;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════════════════════════ */
+    .btn {
+      font-family: var(--font-hd);
+      font-size: .78rem;
+      font-weight: 600;
+      letter-spacing: .1em;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all .18s;
+      text-transform: uppercase;
+      white-space: nowrap;
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .12), transparent);
+      transition: left .35s;
+    }
+
+    .btn:hover::after {
+      left: 100%;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: .35;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .btn-xl {
+      padding: 16px 36px;
+      font-size: .9rem;
+    }
+
+    .btn-sm {
+      padding: 8px 16px;
+      font-size: .7rem;
+    }
+
+    .btn-cyber {
+      background: linear-gradient(135deg, #0055cc, #0099ff);
+      color: #fff;
+      box-shadow: 0 0 20px rgba(0, 153, 255, .3);
+    }
+
+    .btn-cyber:hover {
+      box-shadow: 0 4px 30px rgba(0, 153, 255, .5);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--cyan);
+      border: 1px solid var(--cyan);
+    }
+
+    .btn-ghost:hover {
+      background: var(--cyan-dim);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #00994d, #00ff9d);
+      color: #000;
+      box-shadow: 0 0 20px rgba(0, 255, 157, .25);
+    }
+
+    .btn-success:hover {
+      box-shadow: 0 4px 28px rgba(0, 255, 157, .45);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #cc002a, #ff2d78);
+      color: #fff;
+      box-shadow: 0 0 20px rgba(255, 45, 120, .25);
+    }
+
+    .btn-danger:hover {
+      box-shadow: 0 4px 28px rgba(255, 45, 120, .45);
+    }
+
+    .btn-amber {
+      background: linear-gradient(135deg, #cc8800, #ffaa00);
+      color: #000;
+      box-shadow: 0 0 20px rgba(255, 170, 0, .25);
+    }
+
+    .btn-amber:hover {
+      box-shadow: 0 4px 28px rgba(255, 170, 0, .45);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #b8860b, var(--gold));
+      color: #000;
+      box-shadow: 0 0 20px rgba(255, 215, 0, .3);
+    }
+
+    .btn-gold:hover {
+      box-shadow: 0 4px 28px rgba(255, 215, 0, .5);
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+   CHOICE CARDS
+═══════════════════════════════════════════════════════════ */
+    .choice-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .cols-2 {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .choice-card {
+      background: var(--surface2);
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 22px 18px;
+      cursor: pointer;
+      text-align: center;
+      transition: all .22s;
+    }
+
+    .choice-card:hover {
+      border-color: var(--cyan);
+      background: rgba(0, 212, 255, .05);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(0, 212, 255, .14);
+    }
+
+    .choice-card.selected {
+      border-color: var(--green);
+      background: rgba(0, 255, 157, .07);
+      box-shadow: 0 0 22px rgba(0, 255, 157, .2);
+    }
+
+    .choice-icon {
+      font-size: 2.2rem;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .choice-label {
+      font-family: var(--font-hd);
+      font-size: .95rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .choice-desc {
+      font-size: .8rem;
+      color: var(--text-dim);
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+   FORM ELEMENTS
+═══════════════════════════════════════════════════════════ */
+    .form-row {
+      margin-bottom: 14px;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .form-2 {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .form-3 {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    label.lbl {
+      display: block;
+      font-family: var(--font-mn);
+      font-size: .72rem;
+      color: var(--cyan);
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+
+    input[type=text],
+    input[type=number],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--text);
+      font-family: var(--font-bd);
+      font-size: 1rem;
+      font-weight: 500;
+      padding: 10px 13px;
+      outline: none;
+      transition: border-color .18s, box-shadow .18s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(0, 212, 255, .15);
+    }
+
+    select option {
+      background: var(--surface);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    /* File upload */
+    .upload-zone {
+      border: 2px dashed var(--border2);
+      border-radius: 7px;
+      padding: 22px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .22s;
+      background: var(--surface2);
+    }
+
+    .upload-zone:hover {
+      border-color: var(--cyan);
+      background: var(--cyan-dim);
+    }
+
+    .upload-zone.has-file {
+      border-color: var(--green);
+      background: rgba(0, 255, 157, .06);
+    }
+
+    .upload-zone input {
+      display: none;
+    }
+
+    /* Step wizard */
+    .wizard-steps {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 20px;
+      align-items: center;
+    }
+
+    .ws-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mn);
+      font-size: .68rem;
+      color: var(--text-dim);
+    }
+
+    .ws-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--border2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-hd);
+      font-size: .65rem;
+      font-weight: 700;
+      transition: all .3s;
+    }
+
+    .ws-dot.done {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(0, 212, 255, .12);
+    }
+
+    .ws-dot.active {
+      border-color: var(--green);
+      color: var(--green);
+      background: rgba(0, 255, 157, .12);
+      box-shadow: 0 0 12px rgba(0, 255, 157, .3);
+    }
+
+    .ws-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+      max-width: 30px;
+    }
+
+    .ws-line.done {
+      background: var(--cyan);
+    }
+
+    /* Section heading */
+    .sec-title {
+      font-family: var(--font-hd);
+      font-size: .85rem;
+      font-weight: 600;
+      color: var(--cyan);
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 18px 0;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border2);
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--cyan);
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+   GLOWS / DECORATIVE
+═══════════════════════════════════════════════════════════ */
+    .glow-line {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      margin: 20px 0;
+    }
+
+    .tag {
+      display: inline-block;
+      font-family: var(--font-mn);
+      font-size: .68rem;
+      padding: 2px 9px;
+      border-radius: 3px;
+    }
+
+    .tag-cyan {
+      background: rgba(0, 212, 255, .12);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 212, 255, .3);
+    }
+
+    .tag-green {
+      background: rgba(0, 255, 157, .1);
+      color: var(--green);
+      border: 1px solid rgba(0, 255, 157, .3);
+    }
+
+    .tag-pink {
+      background: rgba(255, 45, 120, .1);
+      color: var(--pink);
+      border: 1px solid rgba(255, 45, 120, .3);
+    }
+
+    .tag-amber {
+      background: rgba(255, 170, 0, .1);
+      color: var(--amber);
+      border: 1px solid rgba(255, 170, 0, .3);
+    }
+
+    /* flex utils */
+    .flex {
+      display: flex;
+    }
+
+    .flex-col {
+      flex-direction: column;
+    }
+
+    .items-c {
+      align-items: center;
+    }
+
+    .items-s {
+      align-items: flex-start;
+    }
+
+    .justify-c {
+      justify-content: center;
+    }
+
+    .justify-b {
+      justify-content: space-between;
+    }
+
+    .justify-e {
+      justify-content: flex-end;
+    }
+
+    .gap-2 {
+      gap: 8px;
+    }
+
+    .gap-3 {
+      gap: 12px;
+    }
+
+    .gap-4 {
+      gap: 16px;
+    }
+
+    .gap-5 {
+      gap: 20px;
+    }
+
+    .wrap {
+      flex-wrap: wrap;
+    }
+
+    .mt-2 {
+      margin-top: 8px;
+    }
+
+    .mt-3 {
+      margin-top: 12px;
+    }
+
+    .mt-4 {
+      margin-top: 16px;
+    }
+
+    .mt-5 {
+      margin-top: 20px;
+    }
+
+    .mt-6 {
+      margin-top: 24px;
+    }
+
+    .mb-2 {
+      margin-bottom: 8px;
+    }
+
+    .mb-3 {
+      margin-bottom: 12px;
+    }
+
+    .mb-4 {
+      margin-bottom: 16px;
+    }
+
+    .w-full {
+      width: 100%;
+    }
+
+    .text-c {
+      text-align: center;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+   SPLASH SCREEN
+═══════════════════════════════════════════════════════════ */
+    #splashScreen {
+      background: var(--bg);
+    }
+
+    .splash-inner {
+      text-align: center;
+      max-width: 700px;
+      animation: splashReveal 1s ease both;
+    }
+
+    @keyframes splashReveal {
+      from {
+        opacity: 0;
+        transform: scale(.95)
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1)
+      }
+    }
+
+    .splash-badge {
+      display: inline-block;
+      font-family: var(--font-mn);
+      font-size: .7rem;
+      color: var(--text-dim);
+      letter-spacing: .3em;
+      border: 1px solid var(--border2);
+      border-radius: 3px;
+      padding: 4px 14px;
+      margin-bottom: 28px;
+    }
+
+    .splash-title-sub {
+      font-family: var(--font-hd);
+      font-size: clamp(1rem, 2vw, 1.5rem);
+      font-weight: 400;
+      color: var(--text-mid);
+      margin-top: 6px;
+      letter-spacing: .2em;
+    }
+
+    .splash-meta {
+      font-family: var(--font-mn);
+      font-size: .72rem;
+      color: var(--text-dim);
+      letter-spacing: .15em;
+      margin-top: 10px;
+    }
+
+    .hex-grid {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='52'%3E%3Cpolygon points='30,1 59,17 59,35 30,51 1,35 1,17' fill='none' stroke='rgba(0,212,255,0.04)' stroke-width='1'/%3E%3C/svg%3E");
+      background-size: 60px 52px;
+      opacity: .7;
+    }
+
+    .scan-line {
+      position: absolute;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(0, 212, 255, .3), transparent);
+      animation: scanMove 4s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes scanMove {
+      0% {
+        top: -5%
+      }
+
+      100% {
+        top: 105%
+      }
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+   SETUP SCREENS
+═══════════════════════════════════════════════════════════ */
+    .setup-nav {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 10px;
+      max-height: 340px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+   QUIZ SCREEN  —  TWO COLUMN LAYOUT
+═══════════════════════════════════════════════════════════ */
+    #quizScreen {
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: stretch;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    /* Top bar */
+    .quiz-topbar {
+      flex-shrink: 0;
+      background: rgba(6, 13, 26, .95);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      backdrop-filter: blur(8px);
+      z-index: 5;
+    }
+
+    .qtb-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .qtb-round {
+      font-family: var(--font-mn);
+      font-size: .68rem;
+      color: var(--pink);
+    }
+
+    .qtb-name {
+      font-family: var(--font-hd);
+      font-size: .95rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .qtb-domain {
+      font-family: var(--font-mn);
+      font-size: .7rem;
+      background: rgba(0, 212, 255, .1);
+      border: 1px solid rgba(0, 212, 255, .25);
+      border-radius: 3px;
+      padding: 3px 10px;
+      color: var(--cyan);
+    }
+
+    .level-badge {
+      font-family: var(--font-hd);
+      font-size: .65rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      padding: 4px 12px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all .3s;
+    }
+
+    .level-badge.easy {
+      background: rgba(0, 255, 157, .12);
+      border: 1px solid rgba(0, 255, 157, .4);
+      color: var(--green);
+      box-shadow: 0 0 10px rgba(0, 255, 157, .15);
+    }
+
+    .level-badge.medium {
+      background: rgba(255, 170, 0, .12);
+      border: 1px solid rgba(255, 170, 0, .4);
+      color: var(--amber);
+      box-shadow: 0 0 10px rgba(255, 170, 0, .15);
+    }
+
+    .level-badge.hard {
+      background: rgba(255, 56, 96, .12);
+      border: 1px solid rgba(255, 56, 96, .4);
+      color: var(--red);
+      box-shadow: 0 0 10px rgba(255, 56, 96, .15);
+    }
+
+    .level-badge-lg {
+      font-family: var(--font-hd);
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .15em;
+      padding: 5px 16px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+      animation: levelIn .3s ease both;
+    }
+
+    @keyframes levelIn {
+      from {
+        opacity: 0;
+        transform: scale(.8)
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1)
+      }
+    }
+
+    .level-badge-lg.easy {
+      background: rgba(0, 255, 157, .1);
+      border: 1px solid rgba(0, 255, 157, .35);
+      color: var(--green);
+    }
+
+    .level-badge-lg.medium {
+      background: rgba(255, 170, 0, .1);
+      border: 1px solid rgba(255, 170, 0, .35);
+      color: var(--amber);
+    }
+
+    .level-badge-lg.hard {
+      background: rgba(255, 56, 96, .1);
+      border: 1px solid rgba(255, 56, 96, .35);
+      color: var(--red);
+    }
+
+    .qtb-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .q-count {
+      font-family: var(--font-hd);
+      font-size: .8rem;
+      color: var(--text-dim);
+      min-width: 70px;
+      text-align: right;
+    }
+
+    /* Nav buttons in topbar */
+    .nav-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Body (scoreboard + question) */
+    .quiz-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      overflow: hidden;
+    }
+
+    /* ── LEFT: Scoreboard ── */
+    .scoreboard-col {
+      border-right: 1px solid var(--border);
+      background: rgba(10, 22, 40, .8);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sb-header {
+      flex-shrink: 0;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-hd);
+      font-size: .68rem;
+      color: var(--cyan);
+      letter-spacing: .15em;
+    }
+
+    .sb-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .sb-row {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all .3s;
+    }
+
+    .sb-row.top-1 {
+      border-color: rgba(255, 215, 0, .4);
+      background: rgba(255, 215, 0, .04);
+    }
+
+    .sb-row.top-2 {
+      border-color: rgba(192, 192, 192, .3);
+    }
+
+    .sb-row.top-3 {
+      border-color: rgba(205, 127, 50, .3);
+    }
+
+    .sb-rank {
+      font-family: var(--font-hd);
+      font-size: .65rem;
+      min-width: 20px;
+      text-align: center;
+    }
+
+    .sb-name {
+      flex: 1;
+      font-weight: 600;
+      font-size: .88rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sb-score {
+      font-family: var(--font-hd);
+      font-size: .95rem;
+      font-weight: 700;
+      color: var(--cyan);
+      transition: color .3s;
+    }
+
+    .sb-pass-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 6px var(--amber);
+    }
+
+    /* ── RIGHT: Question ── */
+    .question-col {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 0;
+    }
+
+    .question-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 32px;
+      overflow-y: auto;
+    }
+
+    .q-number-label {
+      font-family: var(--font-mn);
+      font-size: .72rem;
+      color: var(--pink);
+      letter-spacing: .2em;
+      margin-bottom: 12px;
+      align-self: flex-start;
+    }
+
+    .q-text {
+      font-family: var(--font-bd);
+      font-size: clamp(1.4rem, 2.2vw, 2rem);
+      font-weight: 600;
+      line-height: 1.45;
+      margin-bottom: 28px;
+      width: 100%;
+    }
+
+    .q-media {
+      width: 100%;
+      max-width: 480px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .q-media img {
+      width: 100%;
+      display: block;
+      max-height: 280px;
+      object-fit: contain;
+      background: #000;
+    }
+
+    .q-media audio {
+      width: 100%;
+      margin: 12px 0;
+    }
+
+    /* Options grid */
+    .opts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .opt-btn {
+      background: var(--surface2);
+      border: 2px solid var(--border);
+      border-radius: 7px;
+      padding: 16px 18px;
+      color: var(--text);
+      font-family: var(--font-bd);
+      font-size: 1rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: all .2s;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .opt-btn:hover {
+      border-color: var(--cyan);
+      background: rgba(0, 212, 255, .07);
+      transform: scale(1.01);
+      box-shadow: 0 4px 18px rgba(0, 212, 255, .12);
+    }
+
+    .opt-letter {
+      font-family: var(--font-hd);
+      font-size: .8rem;
+      font-weight: 700;
+      color: var(--cyan);
+      min-width: 22px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .opt-text {
+      line-height: 1.35;
+    }
+
+    .opt-btn.correct {
+      border-color: var(--green) !important;
+      background: rgba(0, 255, 157, .1) !important;
+      box-shadow: 0 0 22px rgba(0, 255, 157, .25);
+    }
+
+    .opt-btn.wrong {
+      border-color: var(--red) !important;
+      background: rgba(255, 56, 96, .08) !important;
+    }
+
+    /* Rapid Fire area */
+    .rf-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    .rf-ring-wrap {
+      position: relative;
+      width: 180px;
+      height: 180px;
+      cursor: pointer;
+    }
+
+    .rf-ring-wrap svg {
+      position: absolute;
+      inset: 0;
+      transform: rotate(-90deg);
+    }
+
+    .rf-ring-bg {
+      fill: none;
+      stroke: var(--border);
+      stroke-width: 10;
+    }
+
+    .rf-ring-fg {
+      fill: none;
+      stroke: var(--cyan);
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke-dasharray: 502;
+      stroke-dashoffset: 0;
+      transition: stroke .5s;
+    }
+
+    .rf-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-hd);
+    }
+
+    .rf-seconds {
+      font-size: 3rem;
+      font-weight: 900;
+      color: var(--cyan);
+      line-height: 1;
+    }
+
+    .rf-label {
+      font-size: .65rem;
+      color: var(--text-dim);
+      letter-spacing: .15em;
+      margin-top: 3px;
+    }
+
+    .rf-ring-fg.warn {
+      stroke: var(--amber);
+    }
+
+    .rf-ring-fg.danger {
+      stroke: var(--red);
+    }
+
+    .rf-hint {
+      font-family: var(--font-mn);
+      font-size: .72rem;
+      color: var(--text-dim);
+      letter-spacing: .1em;
+    }
+
+    /* Admin bottom bar */
+    .admin-bar {
+      flex-shrink: 0;
+      background: rgba(6, 13, 26, .95);
+      border-top: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      backdrop-filter: blur(8px);
+    }
+
+    /* Score flash */
+    @keyframes scorePop {
+      0% {
+        transform: scale(1)
+      }
+
+      30% {
+        transform: scale(1.35)
+      }
+
+      100% {
+        transform: scale(1)
+      }
+    }
+
+    .score-pop {
+      animation: scorePop .4s ease;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+   MODALS
+═══════════════════════════════════════════════════════════ */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .75);
+      backdrop-filter: blur(5px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      animation: mFadeIn .2s ease;
+    }
+
+    .modal-overlay.hidden {
+      display: none !important;
+    }
+
+    @keyframes mFadeIn {
+      from {
+        opacity: 0
+      }
+
+      to {
+        opacity: 1
+      }
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      padding: 28px;
+      max-width: 520px;
+      width: 100%;
+      position: relative;
+      animation: mSlideIn .28s ease;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    @keyframes mSlideIn {
+      from {
+        opacity: 0;
+        transform: scale(.92)translateY(16px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    .modal::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      border-radius: 10px 10px 0 0;
+    }
+
+    .modal.m-cyan::before {
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+    }
+
+    .modal.m-green::before {
+      background: linear-gradient(90deg, transparent, var(--green), transparent);
+    }
+
+    .modal.m-red::before {
+      background: linear-gradient(90deg, transparent, var(--red), transparent);
+    }
+
+    .modal.m-amber::before {
+      background: linear-gradient(90deg, transparent, var(--amber), transparent);
+    }
+
+    .modal.m-gold::before {
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    .modal-title {
+      font-family: var(--font-hd);
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .modal-sub {
+      font-family: var(--font-mn);
+      font-size: .72rem;
+      color: var(--text-dim);
+      text-align: center;
+      margin-bottom: 16px;
+      letter-spacing: .1em;
+    }
+
+    /* Team pick grid */
+    .team-pick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 10px;
+      max-height: 320px;
+      overflow-y: auto;
+      margin: 12px 0;
+    }
+
+    .tp-card {
+      background: var(--surface2);
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .18s;
+    }
+
+    .tp-card:hover {
+      border-color: var(--cyan);
+      background: rgba(0, 212, 255, .08);
+    }
+
+    .tp-card.pass-action:hover {
+      border-color: var(--amber);
+      background: rgba(255, 170, 0, .08);
+    }
+
+    .tp-name {
+      font-weight: 600;
+      font-size: .9rem;
+      margin-bottom: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tp-score {
+      font-family: var(--font-hd);
+      font-size: .8rem;
+      color: var(--cyan);
+    }
+
+    .tp-pass-badge {
+      font-family: var(--font-mn);
+      font-size: .62rem;
+      background: rgba(255, 170, 0, .15);
+      color: var(--amber);
+      border: 1px solid rgba(255, 170, 0, .3);
+      border-radius: 2px;
+      padding: 1px 5px;
+      margin-top: 3px;
+      display: inline-block;
+    }
+
+    /* Opt pick grid */
+    .opt-pick-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .opt-pick-btn {
+      background: var(--surface2);
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: all .18s;
+      font-weight: 600;
+      font-size: .95rem;
+    }
+
+    .opt-pick-btn:hover {
+      border-color: var(--cyan);
+      background: rgba(0, 212, 255, .08);
+    }
+
+    .opt-pick-letter {
+      font-family: var(--font-hd);
+      font-size: .8rem;
+      color: var(--cyan);
+      min-width: 20px;
+    }
+
+    /* Result display */
+    .result-icon {
+      font-size: 4rem;
+      text-align: center;
+      margin: 8px 0;
+      animation: resultPop .4s cubic-bezier(.175, .885, .32, 1.275);
+    }
+
+    @keyframes resultPop {
+      from {
+        transform: scale(0);
+        opacity: 0
+      }
+
+      to {
+        transform: scale(1);
+        opacity: 1
+      }
+    }
+
+    .result-delta {
+      font-family: var(--font-hd);
+      font-size: 2.5rem;
+      font-weight: 900;
+      text-align: center;
+      margin: 6px 0;
+    }
+
+    .result-delta.plus {
+      color: var(--green);
+      text-shadow: 0 0 20px var(--green);
+    }
+
+    .result-delta.minus {
+      color: var(--red);
+      text-shadow: 0 0 20px var(--red);
+    }
+
+    .result-team {
+      font-family: var(--font-mn);
+      font-size: .75rem;
+      color: var(--text-dim);
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+   INSTRUCTIONS SCREEN
+═══════════════════════════════════════════════════════════ */
+    .instr-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      overflow: hidden;
+    }
+
+    .instr-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(22, 40, 71, .7);
+      font-size: .95rem;
+    }
+
+    .instr-row:last-child {
+      border-bottom: none;
+    }
+
+    .instr-icon {
+      font-size: 1.1rem;
+      min-width: 24px;
+      margin-top: 1px;
+    }
+
+    .instr-text {
+      color: var(--text-mid);
+      line-height: 1.4;
+    }
+
+    .instr-text strong {
+      color: var(--text);
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+   ELIMINATION / RESULTS
+═══════════════════════════════════════════════════════════ */
+    .elim-podium {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .podium-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+    }
+
+    .podium-crown {
+      font-size: 1.8rem;
+    }
+
+    .podium-box {
+      border-radius: 4px 4px 0 0;
+      width: 100px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 10px 6px;
+      min-height: 60px;
+    }
+
+    .podium-box.p1 {
+      height: 90px;
+      background: linear-gradient(180deg, rgba(255, 215, 0, .15), rgba(255, 215, 0, .06));
+      border: 1px solid rgba(255, 215, 0, .35);
+      box-shadow: 0 0 20px rgba(255, 215, 0, .2);
+    }
+
+    .podium-box.p2 {
+      height: 68px;
+      background: linear-gradient(180deg, rgba(192, 192, 192, .1), rgba(192, 192, 192, .04));
+      border: 1px solid rgba(192, 192, 192, .25);
+    }
+
+    .podium-box.p3 {
+      height: 50px;
+      background: linear-gradient(180deg, rgba(205, 127, 50, .1), rgba(205, 127, 50, .04));
+      border: 1px solid rgba(205, 127, 50, .25);
+    }
+
+    .podium-name {
+      font-weight: 700;
+      font-size: .82rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 95px;
+    }
+
+    .podium-score {
+      font-family: var(--font-hd);
+      font-size: .85rem;
+    }
+
+    /* Leaderboard list */
+    .lb-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .lb-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 11px 14px;
+      animation: slideL .4s ease both;
+    }
+
+    @keyframes slideL {
+      from {
+        opacity: 0;
+        transform: translateX(-24px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    .lb-row.r1 {
+      border-color: rgba(255, 215, 0, .4);
+    }
+
+    .lb-row.r2 {
+      border-color: rgba(192, 192, 192, .3);
+    }
+
+    .lb-row.r3 {
+      border-color: rgba(205, 127, 50, .3);
+    }
+
+    .lb-rank {
+      font-family: var(--font-hd);
+      font-size: 1.1rem;
+      font-weight: 900;
+      width: 44px;
+      min-width: 44px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .lb-name {
+      flex: 1;
+      font-weight: 600;
+      font-size: 1rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lb-score {
+      font-family: var(--font-hd);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--cyan);
+      min-width: 52px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .lb-badge {
+      font-family: var(--font-mn);
+      font-size: .62rem;
+      padding: 3px 9px;
+      border-radius: 3px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .lb-badge.adv {
+      background: rgba(0, 255, 157, .1);
+      color: var(--green);
+      border: 1px solid rgba(0, 255, 157, .3);
+    }
+
+    .lb-badge.elim {
+      background: rgba(255, 56, 96, .1);
+      color: var(--red);
+      border: 1px solid rgba(255, 56, 96, .3);
+    }
+
+    /* Eliminated banner */
+    .elim-banner {
+      background: rgba(255, 45, 120, .07);
+      border: 1px solid rgba(255, 45, 120, .25);
+      border-radius: 6px;
+      padding: 14px 18px;
+      margin-top: 14px;
+    }
+
+    .elim-banner-title {
+      font-family: var(--font-hd);
+      font-size: .8rem;
+      color: var(--pink);
+      margin-bottom: 10px;
+      letter-spacing: .15em;
+    }
+
+    .elim-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(255, 45, 120, .1);
+      font-size: .9rem;
+    }
+
+    .elim-row:last-child {
+      border-bottom: none;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+   FINAL SCREEN
+═══════════════════════════════════════════════════════════ */
+    .trophy-glow {
+      font-size: 5rem;
+      filter: drop-shadow(0 0 28px var(--gold));
+      animation: trophyPulse 2s ease infinite;
+      display: block;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    @keyframes trophyPulse {
+
+      0%,
+      100% {
+        filter: drop-shadow(0 0 28px var(--gold));
+      }
+
+      50% {
+        filter: drop-shadow(0 0 50px var(--gold)) drop-shadow(0 0 80px rgba(255, 215, 0, .4));
+      }
+    }
+
+    .confetti-dot {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      animation: confettiFall linear both;
+      pointer-events: none;
+      z-index: 200;
+    }
+
+    @keyframes confettiFall {
+      0% {
+        transform: translateY(-20px) rotate(0);
+        opacity: 1;
+      }
+
+      100% {
+        transform: translateY(100vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════════
+     SPLASH SCREEN
+═══════════════════════════════════════════════════════════ -->
+  <div id="splashScreen" class="screen">
+    <div class="hex-grid"></div>
+    <div class="scan-line"></div>
+    <div class="splash-inner">
+      <div
+        style="font-family:'Rajdhani',sans-serif;font-size:clamp(1rem,2.2vw,1.6rem);font-weight:700;letter-spacing:.18em;color:#deeeff;text-transform:uppercase;margin-bottom:10px;text-shadow:0 0 18px rgba(0,212,255,.25);">
+        VISAKHA INSTITUTE OF ENGINEERING COLLEGE</div>
+      <div class="hd-xl grad-text-full">VIET 2K26</div>
+      <div class="splash-title-sub">QUIZ COMPETITION</div>
+      <div class="glow-line" style="max-width:380px;margin:22px auto;"></div>
+      <div
+        style="font-family:'Share Tech Mono',monospace;font-size:.78rem;letter-spacing:.18em;color:var(--text-mid);margin-top:6px;">
+        CONDUCTED BY &nbsp;<span style="color:var(--cyan);font-weight:700;">Prof. [ Name ]</span>
+      </div>
+      <div class="splash-meta" style="margin-top:10px;">
+        DEVELOPED, DESIGNED &amp; MAINTAINED BY CYBER SECURITY STUDENTS
+      </div>
+      <div style="margin-top:36px;">
+        <button class="btn btn-cyber btn-xl" onclick="goTo('setupType')">
+          ▶ &nbsp; START QUIZ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+     SETUP 1/5 — QUIZ TYPE
+═══════════════════════════════════════════════════════════ -->
+  <div id="setupType" class="screen hidden">
+    <div class="panel panel-max">
+      <div id="wiz1"></div>
+      <div class="sec-title">Select Quiz Mode</div>
+      <div class="choice-grid cols-3">
+        <div class="choice-card" id="cardQuiz" onclick="selectType('quiz')">
+          <span class="choice-icon">🧠</span>
+          <div class="choice-label">REGULAR QUIZ</div>
+          <div class="choice-desc">MCQ with 4 options. Admin reveals answer, selects answering team. Supports images
+            &amp; audio.</div>
+        </div>
+        <div class="choice-card" id="cardRapid" onclick="selectType('rapid')">
+          <span class="choice-icon">⚡</span>
+          <div class="choice-label">RAPID FIRE</div>
+          <div class="choice-desc">Open-ended answers with a countdown timer. Speed and precision win!</div>
+        </div>
+        <div class="choice-card" id="cardImage" onclick="selectType('image')">
+          <span class="choice-icon">🖼️</span>
+          <div class="choice-label">IMAGE TO NAME</div>
+          <div class="choice-desc">Show an image — teams identify what/who it is from 4 options.</div>
+        </div>
+      </div>
+      <div class="setup-nav">
+        <button class="btn btn-ghost" onclick="goTo('splashScreen')">← BACK</button>
+        <button class="btn btn-cyber" onclick="fromType()">NEXT →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+     SETUP 2/5 — PASS OPTION
+═══════════════════════════════════════════════════════════ -->
+  <div id="setupPass" class="screen hidden">
+    <div class="panel panel-max">
+      <div id="wiz2"></div>
+      <div class="sec-title">Pass Option</div>
+      <p class="body-md text-mid text-c mb-4">Can teams pass a question before answering? The question will be offered
+        to another team.</p>
+      <div class="choice-grid cols-2">
+        <div class="choice-card" id="cardPassY" onclick="selectPass(true)">
+          <span class="choice-icon">✅</span>
+          <div class="choice-label">ALLOW PASS</div>
+          <div class="choice-desc">Teams can pass once. Question goes to another team (no chain passing).</div>
+        </div>
+        <div class="choice-card" id="cardPassN" onclick="selectPass(false)">
+          <span class="choice-icon">🚫</span>
+          <div class="choice-label">NO PASS</div>
+          <div class="choice-desc">Teams must answer or take the wrong-answer penalty.</div>
+        </div>
+      </div>
+      <div class="setup-nav">
+        <button class="btn btn-ghost" onclick="goTo('setupType')">← BACK</button>
+        <button class="btn btn-cyber" onclick="fromPass()">NEXT →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+     SETUP 3/5 — TEAMS
+═══════════════════════════════════════════════════════════ -->
+  <div id="setupTeams" class="screen hidden">
+    <div class="panel panel-wide">
+      <div id="wiz3"></div>
+      <div class="sec-title">Teams</div>
+      <div class="form-row">
+        <label class="lbl">Number of Teams (2 – 30)</label>
+        <input type="number" id="numTeams" value="4" min="2" max="30" oninput="buildTeamInputs()">
+      </div>
+      <label class="lbl" style="margin-bottom:8px;">Team Names</label>
+      <div class="team-grid" id="teamGrid"></div>
+      <div class="setup-nav">
+        <button class="btn btn-ghost" onclick="goTo('setupPass')">← BACK</button>
+        <button class="btn btn-cyber" onclick="fromTeams()">NEXT →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+     SETUP 4/5 — SCORING
+═══════════════════════════════════════════════════════════ -->
+  <div id="setupScoring" class="screen hidden">
+    <div class="panel panel-max">
+      <div id="wiz4"></div>
+      <div class="sec-title">Scoring Rules</div>
+      <div class="form-grid form-2">
+        <div class="form-row">
+          <label class="lbl">Points — Correct Answer</label>
+          <input type="number" id="scoreCorr" value="10" min="1">
+        </div>
+        <div class="form-row">
+          <label class="lbl">Negative Points — Wrong Answer</label>
+          <input type="number" id="scoreNeg" value="0" min="0">
+        </div>
+        <div class="form-row">
+          <label class="lbl">Teams to Eliminate (this round)</label>
+          <input type="number" id="elimN" value="0" min="0">
+        </div>
+        <div class="form-row" id="rfTimerRow" style="display:none;">
+          <label class="lbl">Time per Question (seconds) — applied to all Rapid Fire questions</label>
+          <input type="number" id="rfDefaultTimer" value="20" min="5" max="120">
+        </div>
+      </div>
+      <div class="instr-box mt-4">
+        <div class="instr-row"><span class="instr-icon">💡</span><span class="instr-text">Score never drops below
+            <strong>0</strong>.</span></div>
+        <div class="instr-row"><span class="instr-icon">🔗</span><span class="instr-text">Tied teams at the elimination
+            boundary are <strong>never eliminated</strong> (tie protection).</span></div>
+        <div class="instr-row"><span class="instr-icon">🛡</span><span class="instr-text">At least <strong>2
+              teams</strong> always survive each round.</span></div>
+      </div>
+      <div class="setup-nav">
+        <button class="btn btn-ghost" onclick="goTo('setupTeams')">← BACK</button>
+        <button class="btn btn-cyber" onclick="fromScoring()">NEXT →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+     SETUP 5/5 — ROUND INFO
+═══════════════════════════════════════════════════════════ -->
+  <div id="setupRound" class="screen hidden">
+    <div class="panel panel-wide">
+      <div id="wiz5"></div>
+      <div class="sec-title">Round Information</div>
+      <div class="form-grid form-3">
+        <div class="form-row">
+          <label class="lbl">Round Number</label>
+          <input type="number" id="roundNo" value="1" min="1">
+        </div>
+        <div class="form-row" style="grid-column:span 2;">
+          <label class="lbl">Round Name</label>
+          <input type="text" id="roundName" placeholder="e.g. CYBERSECURITY BASICS">
+        </div>
+      </div>
+      <div class="form-row">
+        <label class="lbl">Upload Questions JSON</label>
+        <div class="upload-zone" id="uploadZone" onclick="document.getElementById('jsonFile').click()">
+          <input type="file" id="jsonFile" accept=".json" onchange="loadJSON(event)">
+          <div id="uploadText">
+            <div style="font-size:1.8rem;margin-bottom:8px;">📂</div>
+            <div class="hd-sm text-mid">Click to upload questions JSON</div>
+            <div class="mono text-dim" style="margin-top:5px;">Supports Regular MCQ &amp; Rapid Fire formats</div>
+          </div>
+        </div>
+      </div>
+      <div id="jsonStatus" style="display:none;" class="flex items-c gap-3 mt-3">
+        <span id="jsonStatusIcon">✅</span>
+        <span id="jsonStatusText" class="body-md"></span>
+      </div>
+      <div class="instr-box mt-4">
+        <div class="instr-row"><span class="instr-icon">📄</span>
+          <span class="instr-text">Regular: <code
+              style="color:var(--cyan);font-size:.8em;">id, question, options{A,B,C,D}, answer, domain?, level?, media?{type,url}</code></span>
+        </div>
+        <div class="instr-row"><span class="instr-icon">⚡</span>
+          <span class="instr-text">Rapid Fire: <code
+              style="color:var(--cyan);font-size:.8em;">id, question, answer, domain?, level?, timeSeconds?</code></span>
+        </div>
+        <div class="instr-row"><span class="instr-icon">🖼️</span>
+          <span class="instr-text">Image to Name: <code
+              style="color:var(--cyan);font-size:.8em;">id, image, question, options{A,B,C,D}, answer, domain?, level?</code></span>
+        </div>
+        <div class="instr-row"><span class="instr-icon">🎯</span>
+          <span class="instr-text">Difficulty: <code style="color:var(--green);">"easy"</code> &nbsp; <code
+              style="color:var(--amber);">"medium"</code> &nbsp; <code style="color:var(--red);">"hard"</code> — shown
+            live on screen</span>
+        </div>
+      </div>
+      <div class="setup-nav">
+        <button class="btn btn-ghost" onclick="goTo('setupScoring')">← BACK</button>
+        <button class="btn btn-cyber" onclick="fromRound()">▶ &nbsp;SHOW INSTRUCTIONS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+     INSTRUCTIONS SCREEN
+═══════════════════════════════════════════════════════════ -->
+  <div id="instrScreen" class="screen hidden">
+    <div style="max-width:660px;width:100%;">
+      <div class="text-c mb-4">
+        <div class="mono text-pink mb-2" id="instrRoundTag">ROUND 1</div>
+        <div class="hd-lg grad-text-full" id="instrRoundTitle">ROUND NAME</div>
+      </div>
+      <div class="instr-box" id="instrList"></div>
+      <div class="flex justify-c mt-5">
+        <button class="btn btn-gold btn-xl" onclick="beginRound()">BEGIN ROUND &nbsp;▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+     QUIZ SCREEN
+═══════════════════════════════════════════════════════════ -->
+  <div id="quizScreen" class="screen hidden">
+    <!-- Top bar -->
+    <div class="quiz-topbar">
+      <div class="qtb-left">
+        <div class="qtb-round" id="qtbRoundTag">ROUND 1</div>
+        <div class="qtb-name" id="qtbRoundName">ROUND NAME</div>
+      </div>
+      <div class="flex items-c gap-2">
+        <div class="qtb-domain" id="qtbDomain">DOMAIN</div>
+        <div class="level-badge easy" id="qtbLevel">🟢 EASY</div>
+      </div>
+      <div class="qtb-right">
+        <div class="nav-group">
+          <button class="btn btn-ghost btn-sm" onclick="navPrev()">◀ BACK</button>
+          <button class="btn btn-amber btn-sm" onclick="navSkip()">SKIP ▶▶</button>
+          <button class="btn btn-danger btn-sm" onclick="openEndModal()">🏁 FINISH</button>
+        </div>
+        <div class="q-count" id="qtbCounter">1 / 10</div>
+      </div>
+    </div>
+
+    <!-- Body -->
+    <div class="quiz-body">
+      <!-- Scoreboard -->
+      <div class="scoreboard-col">
+        <div class="sb-header">LIVE SCOREBOARD</div>
+        <div class="sb-list" id="sbList"></div>
+      </div>
+
+      <!-- Question -->
+      <div class="question-col">
+        <div class="question-area" id="questionArea">
+          <!-- filled dynamically -->
+        </div>
+        <!-- Admin bar -->
+        <div class="admin-bar" id="adminBar">
+          <!-- filled dynamically (Answer / RF eval) -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+     ELIMINATION SCREEN
+═══════════════════════════════════════════════════════════ -->
+  <div id="elimScreen" class="screen hidden">
+    <div style="max-width:640px;width:100%;">
+      <div class="text-c mb-5">
+        <div class="mono text-pink mb-2" id="elimRoundTag">ROUND 1 COMPLETE</div>
+        <div class="hd-lg" style="color:var(--text);">ROUND RESULTS</div>
+      </div>
+      <!-- Podium for top 3 -->
+      <div class="elim-podium" id="elimPodium"></div>
+      <!-- Full ranked list -->
+      <div class="lb-list" id="elimLbList"></div>
+      <!-- Eliminated teams -->
+      <div id="elimBanner" style="display:none;" class="elim-banner">
+        <div class="elim-banner-title">⚠ ELIMINATED THIS ROUND</div>
+        <div id="elimBannerList"></div>
+      </div>
+      <div class="flex justify-c gap-4 wrap mt-5">
+        <button class="btn btn-ghost" id="nextRoundBtn" onclick="setupNextRound()">NEXT ROUND →</button>
+        <button class="btn btn-gold" onclick="showFinal()">🏆 FINAL RESULTS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+     FINAL SCREEN
+═══════════════════════════════════════════════════════════ -->
+  <div id="finalScreen" class="screen hidden">
+    <div style="max-width:640px;width:100%;text-align:center;">
+      <div class="trophy-glow">🏆</div>
+      <div class="hd-lg grad-text-full mb-2">FINAL STANDINGS</div>
+      <div class="mono text-dim mb-5" style="letter-spacing:.2em;">VISAKHA INSTITUTE OF ENGINEERING COLLEGE · VIET 2K26
+      </div>
+      <div class="lb-list" id="finalLbList"></div>
+      <div class="glow-line" style="margin:24px auto;max-width:300px;"></div>
+      <button class="btn btn-cyber btn-xl" onclick="location.reload()">NEW QUIZ ↺</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+     MODALS
+═══════════════════════════════════════════════════════════ -->
+
+  <!-- Modal: Which team? -->
+  <div class="modal-overlay hidden" id="mTeam">
+    <div class="modal m-cyan">
+      <div class="modal-title text-cyan" id="mTeamTitle">WHICH TEAM IS ANSWERING?</div>
+      <div class="modal-sub" id="mTeamSub">Select the team to answer this question</div>
+      <div class="team-pick-grid" id="mTeamGrid"></div>
+      <div class="flex justify-c gap-3 mt-3">
+        <button class="btn btn-ghost" onclick="closeModal('mTeam')">CANCEL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Which option did they pick? -->
+  <div class="modal-overlay hidden" id="mOpt">
+    <div class="modal m-amber">
+      <div class="modal-title" style="color:var(--amber);" id="mOptTitle">WHICH OPTION DID THEY PICK?</div>
+      <div class="modal-sub" id="mOptTeamLabel"></div>
+      <div class="opt-pick-grid" id="mOptGrid"></div>
+      <div class="flex justify-c mt-3">
+        <button class="btn btn-ghost" onclick="closeModal('mOpt')">CANCEL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Rapid fire result -->
+  <div class="modal-overlay hidden" id="mRfEval">
+    <div class="modal m-cyan">
+      <div class="modal-title text-cyan" id="mRfTitle">EVALUATE ANSWER</div>
+      <div class="modal-sub" id="mRfSub">Mark the answer as correct or wrong</div>
+      <div class="team-pick-grid" id="mRfTeamGrid"></div>
+      <!-- after team selected -->
+      <div id="mRfEvalBtns" style="display:none;">
+        <div class="modal-sub" id="mRfTeamSelected" style="margin-bottom:12px;color:var(--text);">Team selected</div>
+        <div
+          style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:12px 14px;margin-bottom:14px;">
+          <div class="mono text-dim mb-2">CORRECT ANSWER:</div>
+          <div id="mRfCorrectAns" style="font-size:1.1rem;font-weight:700;color:var(--green);"></div>
+        </div>
+        <div class="flex justify-c gap-3">
+          <button class="btn btn-success" onclick="rfRecord(true)">✓ CORRECT</button>
+          <button class="btn btn-danger" onclick="rfRecord(false)">✗ WRONG / TIME UP</button>
+        </div>
+      </div>
+      <div class="flex justify-c mt-3">
+        <button class="btn btn-ghost" onclick="closeModal('mRfEval')">CANCEL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Result -->
+  <div class="modal-overlay hidden" id="mResult">
+    <div class="modal" id="mResultBox">
+      <div class="result-icon" id="rIcon">✅</div>
+      <div class="modal-title" id="rTitle">CORRECT!</div>
+      <div class="result-delta" id="rDelta">+10</div>
+      <div class="result-team" id="rTeam">Team • 50 pts total</div>
+      <div
+        style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:10px 14px;margin:10px 0 16px;">
+        <div class="mono text-dim" style="font-size:.68rem;margin-bottom:4px;">CORRECT ANSWER WAS:</div>
+        <div id="rCorrectAns" style="font-weight:600;color:var(--green);"></div>
+      </div>
+      <div class="flex justify-c">
+        <button class="btn btn-cyber" onclick="afterResult()">NEXT QUESTION →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Finish Round -->
+  <div class="modal-overlay hidden" id="mFinish">
+    <div class="modal m-amber">
+      <div class="modal-title text-amber">END THIS ROUND?</div>
+      <div class="modal-sub" style="margin-bottom:20px;">Current scores will be finalized. Elimination will be
+        calculated.</div>
+      <div class="flex justify-c gap-3">
+        <button class="btn btn-ghost" onclick="closeModal('mFinish')">CANCEL</button>
+        <button class="btn btn-danger" onclick="finishRound()">CONFIRM — END ROUND</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════════════════════ -->
+  <script>
+    // ══════════════════════════════════════════
+    // STATE
+    // ══════════════════════════════════════════
+    const S = {
+      quizType: null,       // 'quiz' | 'rapid'
+      hasPass: false,
+      teams: [],            // [{name, score, passUsed}]
+      activeIdx: [],        // indices into S.teams still competing
+      eliminatedIdx: [],    // cumulative eliminated
+      roundNo: 1,
+      roundName: '',
+      domain: '',
+      scoreCorr: 10,
+      scoreNeg: 0,
+      elimN: 0,
+      rfDefaultTimer: 20,
+      questions: [],        // loaded from JSON
+      qIdx: 0,             // current question index
+      rfTimerId: null,
+      rfRemaining: 0,
+      pendingTeamIdx: null, // team index being answered
+      pendingPassChain: [], // team indices already in pass chain
+      autoAdvTimer: null,
+      _scoredMap: {},      // { qIdx: Set<teamIdx> } — prevents double scoring same Q for same team
+    };
+
+    // ══════════════════════════════════════════
+    // NAVIGATION
+    // ══════════════════════════════════════════
+    function goTo(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+    }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') document.querySelectorAll('.modal-overlay').forEach(m => m.classList.add('hidden'));
+    });
+
+    // ══════════════════════════════════════════
+    // WIZARD STEP INDICATOR
+    // ══════════════════════════════════════════
+    function renderWiz(containerId, active) {
+      const labels = ['TYPE', 'PASS', 'TEAMS', 'SCORE', 'ROUND'];
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      let html = '<div class="wizard-steps">';
+      labels.forEach((l, i) => {
+        const cls = i < active ? 'done' : i === active ? 'active' : '';
+        html += `<div class="ws-item"><div class="ws-dot ${cls}">${i + 1}</div><span style="display:none">${l}</span></div>`;
+        if (i < labels.length - 1) html += `<div class="ws-line ${i < active ? 'done' : ''}"></div>`;
+      });
+      html += '</div>';
+      el.innerHTML = html;
+    }
+
+    // ══════════════════════════════════════════
+    // SETUP: TYPE
+    // ══════════════════════════════════════════
+    function selectType(t) {
+      S.quizType = t;
+      document.getElementById('cardQuiz').classList.toggle('selected', t === 'quiz');
+      document.getElementById('cardRapid').classList.toggle('selected', t === 'rapid');
+      document.getElementById('cardImage').classList.toggle('selected', t === 'image');
+    }
+    function fromType() {
+      if (!S.quizType) { alert('Please select a quiz mode.'); return; }
+      renderWiz('wiz2', 1);
+      if (S.quizType === 'rapid') {
+        // For rapid fire, ask for timer before proceeding
+        const sec = prompt('⚡ RAPID FIRE — Set time per question (seconds):\n(You can also override per-question in your JSON with "timeSeconds")', '20');
+        if (sec === null) return; // cancelled
+        const parsed = parseInt(sec);
+        if (isNaN(parsed) || parsed < 5) { alert('Please enter a valid time (minimum 5 seconds).'); return; }
+        S.rfDefaultTimer = parsed;
+        const rfField = document.getElementById('rfDefaultTimer');
+        if (rfField) rfField.value = parsed;
+        S.hasPass = false;
+        renderWiz('wiz3', 2);
+        goTo('setupTeams');
+        buildTeamInputs();
+      } else if (S.quizType === 'image') {
+        // Image-to-Name: behaves like regular quiz, no pass needed by default
+        S.hasPass = false;
+        renderWiz('wiz3', 2);
+        goTo('setupTeams');
+        buildTeamInputs();
+      } else {
+        goTo('setupPass');
+      }
+    }
+
+    // ══════════════════════════════════════════
+    // SETUP: PASS
+    // ══════════════════════════════════════════
+    function selectPass(v) {
+      S.hasPass = v;
+      document.getElementById('cardPassY').classList.toggle('selected', v === true);
+      document.getElementById('cardPassN').classList.toggle('selected', v === false);
+    }
+    function fromPass() {
+      if (S.hasPass === null || S.hasPass === undefined) selectPass(false);
+      renderWiz('wiz3', 2);
+      goTo('setupTeams');
+      buildTeamInputs();
+    }
+
+    // ══════════════════════════════════════════
+    // SETUP: TEAMS
+    // ══════════════════════════════════════════
+    function buildTeamInputs() {
+      const n = Math.min(30, Math.max(2, parseInt(document.getElementById('numTeams').value) || 4));
+      const grid = document.getElementById('teamGrid');
+      grid.innerHTML = '';
+      for (let i = 0; i < n; i++) {
+        const old = S.teams[i]?.name || `Team ${i + 1}`;
+        grid.innerHTML += `
+      <div class="form-row" style="margin:0;">
+        <label class="lbl">Team ${i + 1}</label>
+        <input type="text" id="tn${i}" value="${old}" placeholder="Team ${i + 1}">
+      </div>`;
+      }
+    }
+    function fromTeams() {
+      const n = Math.min(30, Math.max(2, parseInt(document.getElementById('numTeams').value) || 4));
+      S.teams = [];
+      for (let i = 0; i < n; i++) {
+        const nm = document.getElementById(`tn${i}`)?.value.trim() || `Team ${i + 1}`;
+        S.teams.push({ name: nm, score: 0, passUsed: false });
+      }
+      S.activeIdx = S.teams.map((_, i) => i);
+      renderWiz('wiz4', 3);
+      goTo('setupScoring');
+      document.getElementById('rfTimerRow').style.display = S.quizType === 'rapid' ? 'block' : 'none';
+    }
+
+    // ══════════════════════════════════════════
+    // SETUP: SCORING
+    // ══════════════════════════════════════════
+    function fromScoring() {
+      S.scoreCorr = parseInt(document.getElementById('scoreCorr').value) || 10;
+      S.scoreNeg = parseInt(document.getElementById('scoreNeg').value) || 0;
+      S.elimN = parseInt(document.getElementById('elimN').value) || 0;
+      S.rfDefaultTimer = parseInt(document.getElementById('rfDefaultTimer').value) || 20;
+      renderWiz('wiz5', 4);
+      goTo('setupRound');
+    }
+
+    // ══════════════════════════════════════════
+    // SETUP: ROUND INFO + JSON UPLOAD
+    // ══════════════════════════════════════════
+    function loadJSON(evt) {
+      const file = evt.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!Array.isArray(data)) throw new Error('JSON must be an array of questions.');
+          if (data.length === 0) throw new Error('No questions found in file.');
+          S.questions = data;
+          showJSONStatus('✅', `Loaded ${data.length} question${data.length !== 1 ? 's' : ''} from "${file.name}"`, true);
+          document.getElementById('uploadZone').classList.add('has-file');
+          document.getElementById('uploadText').innerHTML = `
+        <div style="font-size:1.8rem;margin-bottom:6px;">✅</div>
+        <div class="hd-sm text-green">${data.length} Questions Loaded</div>
+        <div class="mono text-dim" style="margin-top:4px;">${file.name}</div>`;
+        } catch (err) {
+          showJSONStatus('❌', `Error: ${err.message}`, false);
+        }
+      };
+      reader.readAsText(file);
+    }
+    function showJSONStatus(icon, text, ok) {
+      const s = document.getElementById('jsonStatus');
+      s.style.display = 'flex';
+      document.getElementById('jsonStatusIcon').textContent = icon;
+      document.getElementById('jsonStatusText').textContent = text;
+      document.getElementById('jsonStatusText').style.color = ok ? 'var(--green)' : 'var(--red)';
+    }
+    function fromRound() {
+      S.roundNo = parseInt(document.getElementById('roundNo').value) || 1;
+      S.roundName = document.getElementById('roundName').value.trim() || `Round ${S.roundNo}`;
+      if (!S.questions.length) { alert('Please upload a questions JSON file first!'); return; }
+      S.qIdx = 0;
+      S._scoredMap = {}; // reset per-question scoring tracker each round
+      // reset passes for active teams at round start
+      S.activeIdx.forEach(ti => S.teams[ti].passUsed = false);
+      showInstructions();
+    }
+
+    // ══════════════════════════════════════════
+    // INSTRUCTIONS
+    // ══════════════════════════════════════════
+    function showInstructions() {
+      document.getElementById('instrRoundTag').textContent = `ROUND ${S.roundNo}`;
+      document.getElementById('instrRoundTitle').textContent = S.roundName.toUpperCase();
+      const items = [
+        ['📋', `Round <strong>${S.roundNo}</strong>: <strong>${S.roundName}</strong>`],
+        ['❓', `Total Questions: <strong>${S.questions.length}</strong>`],
+        ['✅', `Correct Answer: <strong>+${S.scoreCorr} points</strong>`],
+        ['❌', `Wrong Answer: <strong>${S.scoreNeg > 0 ? '-' + S.scoreNeg + ' points' : 'No negative marks'}</strong>`],
+        S.quizType === 'rapid'
+          ? ['⚡', `Rapid Fire mode — timer per question (default <strong>${S.rfDefaultTimer}s</strong>). No options shown to audience.`]
+          : ['🧠', `Regular MCQ mode — options displayed on screen`],
+        S.hasPass
+          ? ['🔄', `Teams can <strong>PASS</strong> once per round. Question is offered to another team.`]
+          : ['🚫', `No PASS option this round.`],
+        S.elimN > 0
+          ? ['⚠', `Bottom <strong>${S.elimN} team${S.elimN !== 1 ? 's' : ''}</strong> will be eliminated (tie-protection active).`]
+          : ['🟢', `No elimination this round.`],
+        ['👆', `Admin: use <strong>ANSWER</strong> to record responses. SKIP skips with no penalty. FINISH ends the round.`],
+      ];
+      document.getElementById('instrList').innerHTML = items.map(([ico, txt]) =>
+        `<div class="instr-row"><span class="instr-icon">${ico}</span><span class="instr-text">${txt}</span></div>`
+      ).join('');
+      goTo('instrScreen');
+    }
+
+    // ══════════════════════════════════════════
+    // BEGIN ROUND
+    // ══════════════════════════════════════════
+    function beginRound() {
+      renderQuizHeader();
+      renderScoreboard();
+      loadQuestion();
+      goTo('quizScreen');
+    }
+
+    function renderQuizHeader() {
+      document.getElementById('qtbRoundTag').textContent = `ROUND ${S.roundNo}`;
+      document.getElementById('qtbRoundName').textContent = S.roundName.toUpperCase();
+    }
+
+    // ══════════════════════════════════════════
+    // SCOREBOARD
+    // ══════════════════════════════════════════
+    function renderScoreboard() {
+      const sorted = [...S.activeIdx].sort((a, b) => S.teams[b].score - S.teams[a].score);
+      document.getElementById('sbList').innerHTML = sorted.map((ti, rank) => {
+        const t = S.teams[ti];
+        const rankIcon = rank === 0 ? '🥇' : rank === 1 ? '🥈' : rank === 2 ? '🥉' : `${rank + 1}`;
+        const topCls = rank === 0 ? 'top-1' : rank === 1 ? 'top-2' : rank === 2 ? 'top-3' : '';
+        const passDot = (S.hasPass && !t.passUsed) ? '<div class="sb-pass-dot" title="Pass available"></div>' : '';
+        return `<div class="sb-row ${topCls}">
+      <div class="sb-rank">${rankIcon}</div>
+      <div class="sb-name">${t.name}</div>
+      ${passDot}
+      <div class="sb-score" id="sbScore_${ti}">${t.score}</div>
+    </div>`;
+      }).join('');
+    }
+
+    function flashScore(ti, delta) {
+      const el = document.getElementById(`sbScore_${ti}`);
+      if (!el) { renderScoreboard(); return; }
+      el.textContent = S.teams[ti].score;
+      el.style.color = delta > 0 ? 'var(--green)' : delta < 0 ? 'var(--red)' : 'var(--cyan)';
+      el.classList.add('score-pop');
+      setTimeout(() => {
+        el.style.color = '';
+        el.classList.remove('score-pop');
+        renderScoreboard(); // re-sort
+      }, 800);
+    }
+
+    // ══════════════════════════════════════════
+    // LOAD QUESTION
+    // ══════════════════════════════════════════
+    function loadQuestion() {
+      clearRF();
+      const qs = S.questions;
+      if (S.qIdx >= qs.length) { openEndModal(); return; }
+      const q = qs[S.qIdx];
+
+      document.getElementById('qtbCounter').textContent = `${S.qIdx + 1} / ${qs.length}`;
+      document.getElementById('qtbDomain').textContent = q.domain || 'GENERAL';
+
+      // Difficulty level badge
+      const lvl = (q.level || 'easy').toLowerCase();
+      const lvlIcon = lvl === 'hard' ? '🔴' : lvl === 'medium' ? '🟡' : '🟢';
+      const lvlLabel = lvl.toUpperCase();
+      const lvlEl = document.getElementById('qtbLevel');
+      lvlEl.textContent = `${lvlIcon} ${lvlLabel}`;
+      lvlEl.className = `level-badge ${lvl}`;
+
+      const area = document.getElementById('questionArea');
+      const adminBar = document.getElementById('adminBar');
+
+      // Reset question-col layout in case we're coming from image mode
+      const col = area.parentElement;
+      col.style.cssText = '';
+      area.style.cssText = '';
+      // Ensure admin bar is always a direct child of question-col (image mode moves it)
+      if (!col.contains(adminBar)) col.appendChild(adminBar);
+
+      if (S.quizType === 'rapid') {
+        renderRapidQ(q, area, adminBar);
+      } else if (S.quizType === 'image') {
+        renderImageQ(q, area, adminBar);
+      } else {
+        renderRegularQ(q, area, adminBar);
+      }
+    }
+
+    // ── Regular question ──
+    function renderRegularQ(q, area, bar) {
+      const optKeys = ['A', 'B', 'C', 'D'];
+      const optsBtns = optKeys.map(k => {
+        if (!q.options || !q.options[k]) return '';
+        return `<div class="opt-btn" id="optBtn_${k}">
+      <span class="opt-letter">${k}</span>
+      <span class="opt-text">${q.options[k]}</span>
+    </div>`;
+      }).join('');
+
+      let mediaHtml = '';
+      if (q.media) {
+        if (q.media.type === 'image') {
+          mediaHtml = `<div class="q-media"><img src="${q.media.url}" alt="Question image" loading="lazy"></div>`;
+        } else if (q.media.type === 'audio') {
+          mediaHtml = `<div class="q-media"><audio controls src="${q.media.url}"></audio></div>`;
+        }
+      }
+
+      area.innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;align-self:flex-start;">
+      <div class="q-number-label" style="margin-bottom:0;">QUESTION ${String(S.qIdx + 1).padStart(2, '0')}</div>
+      <div class="level-badge-lg ${(q.level || 'easy').toLowerCase()}">${q.level === 'hard' ? '🔴' : q.level === 'medium' ? '🟡' : '🟢'} ${(q.level || 'EASY').toUpperCase()}</div>
+    </div>
+    <div class="q-text">${q.question}</div>
+    ${mediaHtml}
+    <div class="opts-grid">${optsBtns}</div>`;
+
+      bar.innerHTML = `<button class="btn btn-cyber" onclick="openTeamModal()">✓ &nbsp;ANSWER — SELECT TEAM</button>`;
+    }
+
+    // ── Image-to-Name question ──
+    function renderImageQ(q, area, bar) {
+      const optKeys = ['A', 'B', 'C', 'D'];
+      const optsBtns = optKeys.map(k => {
+        if (!q.options || !q.options[k]) return '';
+        return `<div class="opt-btn" id="optBtn_${k}">
+          <span class="opt-letter">${k}</span>
+          <span class="opt-text">${q.options[k]}</span>
+        </div>`;
+      }).join('');
+
+      const imgSrc = q.image || '';
+      const lvl = (q.level || 'easy').toLowerCase();
+      const lvlIcon = q.level === 'hard' ? '🔴' : q.level === 'medium' ? '🟡' : '🟢';
+
+      const imgHtml = imgSrc
+        ? `<div style="
+              width:100%;max-width:580px;
+              margin:0 auto 20px;
+              border-radius:10px;overflow:hidden;
+              border:2px solid var(--border2);
+              box-shadow:0 0 28px rgba(0,212,255,.18);
+              background:var(--surface2);
+              display:flex;align-items:center;justify-content:center;
+              min-height:220px;max-height:320px;">
+            <img src="${imgSrc}" alt="Identify this image"
+              style="max-width:100%;max-height:320px;width:auto;height:auto;
+                     object-fit:contain;display:block;border-radius:8px;">
+          </div>`
+        : `<div style="padding:40px;text-align:center;color:var(--red);
+              font-family:var(--font-mn);font-size:.8rem;margin-bottom:16px;">
+              ⚠ IMAGE NOT FOUND — check the path in JSON
+           </div>`;
+
+      area.innerHTML = `
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;align-self:flex-start;">
+          <div class="q-number-label" style="margin-bottom:0;">🖼 IMAGE TO NAME — Q${String(S.qIdx + 1).padStart(2, '0')}</div>
+          <div class="level-badge-lg ${lvl}" style="margin-bottom:0;">${lvlIcon} ${(q.level || 'EASY').toUpperCase()}</div>
+        </div>
+        ${imgHtml}
+        <div class="q-text" style="font-size:clamp(.95rem,1.5vw,1.3rem);margin-bottom:14px;">
+          ${q.question || 'What / Who is this?'}
+        </div>
+        <div class="opts-grid">${optsBtns}</div>`;
+
+      bar.innerHTML = `<button class="btn btn-cyber" onclick="openTeamModal()">✓ &nbsp;ANSWER — SELECT TEAM</button>`;
+    }
+
+    // ── Rapid Fire question ──
+    function renderRapidQ(q, area, bar) {
+      const totalSec = S.rfDefaultTimer; // always use admin-set time, ignore per-question timeSeconds
+      const circ = 502; // 2π×80 ≈ 502
+
+      area.innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;align-self:flex-start;">
+      <div class="q-number-label" style="margin-bottom:0;">RAPID FIRE — Q${S.qIdx + 1}</div>
+      <div class="level-badge-lg ${(q.level || 'easy').toLowerCase()}">${q.level === 'hard' ? '🔴' : q.level === 'medium' ? '🟡' : '🟢'} ${(q.level || 'EASY').toUpperCase()}</div>
+    </div>
+    <div class="q-text">${q.question}</div>
+    <div class="rf-area">
+      <div class="rf-ring-wrap">
+        <svg viewBox="0 0 180 180" width="180" height="180">
+          <circle class="rf-ring-bg" cx="90" cy="90" r="80"/>
+          <circle class="rf-ring-fg" id="rfRing" cx="90" cy="90" r="80" stroke-dasharray="${circ}" stroke-dashoffset="0"/>
+        </svg>
+        <div class="rf-center">
+          <div class="rf-seconds" id="rfSec">${totalSec}</div>
+          <div class="rf-label">SECONDS</div>
+        </div>
+      </div>
+      <div class="rf-hint">⏱ Timer auto-evaluates at 0 &nbsp;|&nbsp; Use RAISE HAND or EVALUATE below</div>
+    </div>`;
+
+      bar.innerHTML = `
+    <button class="btn btn-success" onclick="openRFRaise()" style="font-size:.85rem;padding:14px 28px;">🖐 RAISE HAND — Team Answers Early</button>
+    <button class="btn btn-amber" onclick="openRFEval()">⚡ EVALUATE / TIME UP</button>`;
+
+      // start timer
+      S.rfRemaining = totalSec;
+      const total = totalSec;
+      S.rfTimerId = setInterval(() => {
+        S.rfRemaining--;
+        const secEl = document.getElementById('rfSec');
+        const ringEl = document.getElementById('rfRing');
+        if (!secEl) { clearRF(); return; }
+        secEl.textContent = S.rfRemaining;
+        const frac = S.rfRemaining / total;
+        if (ringEl) {
+          ringEl.style.strokeDashoffset = circ * (1 - frac);
+          ringEl.className = 'rf-ring-fg' + (frac <= .2 ? ' danger' : frac <= .4 ? ' warn' : '');
+        }
+        if (secEl) secEl.style.color = frac <= .2 ? 'var(--red)' : frac <= .4 ? 'var(--amber)' : 'var(--cyan)';
+        if (S.rfRemaining <= 0) { clearRF(); openRFEval(); }
+      }, 1000);
+    }
+
+    // ── Rapid Fire: Raise Hand (team buzzes in before time) ──
+    function openRFRaise() {
+      clearRF(); // pause timer when a team raises hand
+      document.getElementById('mRfTitle').textContent = '🖐 RAISE HAND — WHICH TEAM?';
+      document.getElementById('mRfSub').textContent = 'Select the team that raised their hand to answer.';
+      document.getElementById('mRfEvalBtns').style.display = 'none';
+      document.getElementById('mRfTeamGrid').style.display = 'grid';
+      S._rfRaiseMode = true;
+
+      const grid = document.getElementById('mRfTeamGrid');
+      grid.innerHTML = S.activeIdx.map(ti => {
+        const t = S.teams[ti];
+        return `<div class="tp-card" onclick="rfRaiseSelectTeam(${ti})">
+      <div class="tp-name">${t.name}</div>
+      <div class="tp-score">${t.score} pts</div>
+    </div>`;
+      }).join('');
+
+      document.getElementById('mRfEval').classList.remove('hidden');
+    }
+
+    function rfRaiseSelectTeam(ti) {
+      S.pendingTeamIdx = ti;
+      const q = S.questions[S.qIdx];
+      document.getElementById('mRfTeamGrid').style.display = 'none';
+      document.getElementById('mRfTeamSelected').textContent = `Team: ${S.teams[ti].name}`;
+      document.getElementById('mRfCorrectAns').textContent = q.answer || '—';
+      document.getElementById('mRfTitle').textContent = `🖐 ${S.teams[ti].name.toUpperCase()} — CORRECT OR WRONG?`;
+      document.getElementById('mRfSub').textContent = 'Admin: is the answer correct?';
+      document.getElementById('mRfEvalBtns').style.display = 'block';
+    }
+
+    function clearRF() {
+      if (S.rfTimerId) { clearInterval(S.rfTimerId); S.rfTimerId = null; }
+    }
+
+    // ══════════════════════════════════════════
+    // NAVIGATION
+    // ══════════════════════════════════════════
+    function navPrev() {
+      clearRF();
+      if (S.qIdx > 0) { S.qIdx--; loadQuestion(); }
+    }
+    function navSkip() {
+      clearRF();
+      S.qIdx++;
+      if (S.qIdx >= S.questions.length) openEndModal();
+      else loadQuestion();
+    }
+    function openEndModal() {
+      clearRF();
+      document.getElementById('mFinish').classList.remove('hidden');
+    }
+
+    // ══════════════════════════════════════════
+    // REGULAR ANSWER FLOW
+    // ══════════════════════════════════════════
+    function openTeamModal(passChain = []) {
+      S.pendingPassChain = passChain;
+      const grid = document.getElementById('mTeamGrid');
+      const available = S.activeIdx.filter(ti => !passChain.includes(ti));
+      grid.innerHTML = available.map(ti => {
+        const t = S.teams[ti];
+        const canPass = S.hasPass && !t.passUsed && passChain.length === 0;
+        return `<div class="tp-card" onclick="pickTeam(${ti})">
+      <div class="tp-name">${t.name}</div>
+      <div class="tp-score">${t.score} pts</div>
+      ${canPass ? '<div class="tp-pass-badge">✋ PASS</div>' : ''}
+    </div>`;
+      }).join('') || '<div class="text-dim body-md text-c">No teams available</div>';
+
+      document.getElementById('mTeamTitle').textContent = passChain.length ? 'WHICH TEAM RECEIVES THE PASS?' : 'WHICH TEAM IS ANSWERING?';
+      document.getElementById('mTeamSub').textContent = passChain.length
+        ? `Team ${S.teams[passChain[passChain.length - 1]].name} passed — select next team`
+        : 'Select the team answering this question';
+      document.getElementById('mTeam').classList.remove('hidden');
+    }
+
+    function pickTeam(ti) {
+      S.pendingTeamIdx = ti;
+      closeModal('mTeam');
+
+      // Show which-option modal
+      const q = S.questions[S.qIdx];
+      const t = S.teams[ti];
+      document.getElementById('mOptTitle').textContent = `TEAM: ${t.name.toUpperCase()}`;
+      document.getElementById('mOptTeamLabel').textContent = `Which option did they pick?`;
+
+      const keys = ['A', 'B', 'C', 'D'];
+      const grid = document.getElementById('mOptGrid');
+      const hasOpts = q.options && Object.keys(q.options).length;
+
+      if (hasOpts) {
+        grid.innerHTML = keys.map(k => {
+          if (!q.options[k]) return '';
+          return `<div class="opt-pick-btn" onclick="pickOpt('${k}')">
+        <span class="opt-pick-letter">${k}</span>
+        <span>${q.options[k]}</span>
+      </div>`;
+        }).join('');
+      } else {
+        grid.innerHTML = keys.map(k =>
+          `<div class="opt-pick-btn" onclick="pickOpt('${k}')">
+        <span class="opt-pick-letter">${k}</span>
+        <span>Option ${k}</span>
+      </div>`
+        ).join('');
+      }
+
+      // Pass button
+      const canPass = S.hasPass && !t.passUsed && S.pendingPassChain.length === 0;
+      document.getElementById('mOptGrid').insertAdjacentHTML('afterend',
+        canPass
+          ? `<div class="flex justify-c mt-3"><button class="btn btn-amber" onclick="doPass(${ti})">↩ &nbsp;${t.name} PASSES</button></div>`
+          : ''
+      );
+
+      document.getElementById('mOpt').classList.remove('hidden');
+    }
+
+    function pickOpt(key) {
+      closeModal('mOpt');
+      const q = S.questions[S.qIdx];
+      const ti = S.pendingTeamIdx;
+
+      // Prevent double-scoring the same question for the same team
+      const scored = S._scoredMap[S.qIdx];
+      if (scored && scored.has(ti)) return;
+      if (!S._scoredMap[S.qIdx]) S._scoredMap[S.qIdx] = new Set();
+      S._scoredMap[S.qIdx].add(ti);
+
+      const isCorrect = (q.answer === key) || (q.answer && q.answer.toUpperCase() === key);
+      const delta = isCorrect ? S.scoreCorr : -S.scoreNeg;
+      applyScore(ti, delta, isCorrect, q);
+    }
+
+    function doPass(ti) {
+      closeModal('mOpt');
+      S.teams[ti].passUsed = true;
+      const chain = [...S.pendingPassChain, ti];
+      openTeamModal(chain);
+    }
+
+    // ══════════════════════════════════════════
+    // RAPID FIRE EVAL
+    // ══════════════════════════════════════════
+    function openRFEval() {
+      clearRF();
+      S._rfRaiseMode = false;
+      const q = S.questions[S.qIdx];
+      document.getElementById('mRfTitle').textContent = '⚡ EVALUATE ANSWER';
+      document.getElementById('mRfSub').textContent = 'Select the team that answered, then mark correct or wrong.';
+      document.getElementById('mRfEvalBtns').style.display = 'none';
+      document.getElementById('mRfTeamGrid').style.display = 'grid';
+
+      const grid = document.getElementById('mRfTeamGrid');
+      grid.innerHTML = S.activeIdx.map(ti => {
+        const t = S.teams[ti];
+        return `<div class="tp-card" onclick="rfSelectTeam(${ti})">
+      <div class="tp-name">${t.name}</div>
+      <div class="tp-score">${t.score} pts</div>
+    </div>`;
+      }).join('');
+
+      document.getElementById('mRfEval').classList.remove('hidden');
+    }
+
+    function rfSelectTeam(ti) {
+      S.pendingTeamIdx = ti;
+      const q = S.questions[S.qIdx];
+      document.getElementById('mRfTeamGrid').style.display = 'none';
+      document.getElementById('mRfTeamSelected').textContent = `Team: ${S.teams[ti].name}`;
+      document.getElementById('mRfCorrectAns').textContent = q.answer || '—';
+      document.getElementById('mRfTitle').textContent = `⚡ ${S.teams[ti].name.toUpperCase()} — CORRECT OR WRONG?`;
+      document.getElementById('mRfSub').textContent = 'Admin: is the answer correct?';
+      document.getElementById('mRfEvalBtns').style.display = 'block';
+    }
+
+    function rfRecord(correct) {
+      closeModal('mRfEval');
+      const q = S.questions[S.qIdx];
+      const ti = S.pendingTeamIdx;
+
+      // Prevent double-scoring the same question for the same team
+      if (!S._scoredMap[S.qIdx]) S._scoredMap[S.qIdx] = new Set();
+      if (S._scoredMap[S.qIdx].has(ti)) return;
+      S._scoredMap[S.qIdx].add(ti);
+
+      // Apply negative marks if configured (same rule as regular quiz)
+      const delta = correct ? S.scoreCorr : -S.scoreNeg;
+      applyScore(ti, delta, correct, q);
+    }
+
+    // ══════════════════════════════════════════
+    // APPLY SCORE + RESULT MODAL
+    // ══════════════════════════════════════════
+    function applyScore(ti, delta, correct, q) {
+      const t = S.teams[ti];
+      t.score = Math.max(0, t.score + delta); // floor at 0
+      flashScore(ti, delta);
+
+      // Highlight options
+      if (S.quizType === 'quiz' && q.options) {
+        const keys = ['A', 'B', 'C', 'D'];
+        keys.forEach(k => {
+          const btn = document.getElementById(`optBtn_${k}`);
+          if (!btn) return;
+          if (k === q.answer) btn.classList.add('correct');
+          else btn.classList.add('wrong');
+        });
+      }
+
+      // Result modal
+      const rm = document.getElementById('mResultBox');
+      rm.className = `modal ${correct ? 'm-green' : 'm-red'}`;
+      document.getElementById('rIcon').textContent = correct ? '✅' : '❌';
+      document.getElementById('rTitle').textContent = correct ? 'CORRECT!' : 'WRONG!';
+      document.getElementById('rTitle').style.color = correct ? 'var(--green)' : 'var(--red)';
+      const rd = document.getElementById('rDelta');
+      rd.textContent = (delta >= 0 ? '+' : '') + delta;
+      rd.className = `result-delta ${delta >= 0 ? 'plus' : 'minus'}`;
+      document.getElementById('rTeam').textContent = `${t.name}  •  ${t.score} pts total`;
+      document.getElementById('rCorrectAns').textContent =
+        q.options ? `${q.answer}: ${q.options[q.answer] || ''}` : (q.answer || '—');
+      document.getElementById('mResult').classList.remove('hidden');
+    }
+
+    function afterResult() {
+      closeModal('mResult');
+      S.qIdx++;
+      if (S.qIdx >= S.questions.length) openEndModal();
+      else loadQuestion();
+    }
+
+    // ══════════════════════════════════════════
+    // FINISH ROUND
+    // ══════════════════════════════════════════
+    function finishRound() {
+      closeModal('mFinish');
+      clearRF();
+      computeElimination();
+      renderElimScreen();
+      goTo('elimScreen');
+    }
+
+    function computeElimination() {
+      if (S.elimN <= 0) return;
+
+      // Sort active teams ascending by score (lowest first)
+      const sorted = [...S.activeIdx].sort((a, b) => S.teams[a].score - S.teams[b].score);
+
+      // Never eliminate so many that fewer than 2 remain
+      const canElim = Math.min(S.elimN, sorted.length - 2);
+      if (canElim <= 0) return;
+
+      // The cut line: teams at indices 0..(canElim-1) are candidates to eliminate.
+      // Tie protection: if the last candidate has the SAME score as the first
+      // team that would be SAFE (index canElim), skip ALL tied teams at that boundary.
+      const lastCandidateScore = S.teams[sorted[canElim - 1]].score;
+      const firstSafeScore = S.teams[sorted[canElim]].score;
+
+      let toElim;
+      if (lastCandidateScore === firstSafeScore) {
+        // Tie at the cut line — protect ALL tied teams, only eliminate strictly below
+        toElim = sorted.slice(0, canElim).filter(ti => S.teams[ti].score < lastCandidateScore);
+      } else {
+        // No tie at boundary — eliminate the bottom canElim teams outright
+        toElim = sorted.slice(0, canElim);
+      }
+
+      toElim.forEach(ti => {
+        S.activeIdx = S.activeIdx.filter(i => i !== ti);
+        if (!S.eliminatedIdx.includes(ti)) S.eliminatedIdx.push(ti);
+      });
+    }
+
+    function renderElimScreen() {
+      document.getElementById('elimRoundTag').textContent = `ROUND ${S.roundNo} COMPLETE`;
+
+      const sorted = [...S.teams.keys()]
+        .filter(ti => S.activeIdx.includes(ti))
+        .sort((a, b) => S.teams[b].score - S.teams[a].score);
+
+      // Podium
+      const podium = document.getElementById('elimPodium');
+      const podOrder = [sorted[1], sorted[0], sorted[2]]; // silver, gold, bronze visually
+      const podClasses = ['p2', 'p1', 'p3'];
+      const podCrowns = ['🥈', '🥇', '🥉'];
+      podium.innerHTML = podOrder.map((ti, vi) => {
+        if (ti === undefined) return '<div style="width:100px;"></div>';
+        const t = S.teams[ti];
+        return `<div class="podium-slot">
+      <div class="podium-crown">${podCrowns[vi]}</div>
+      <div class="podium-box ${podClasses[vi]}">
+        <div class="podium-name">${t.name}</div>
+        <div class="podium-score" style="color:${vi === 1 ? 'var(--gold)' : vi === 0 ? 'var(--silver)' : 'var(--bronze)'}">${t.score}</div>
+      </div>
+    </div>`;
+      }).join('');
+
+      // Full list
+      const all = [...S.teams.keys()].sort((a, b) => S.teams[b].score - S.teams[a].score);
+      document.getElementById('elimLbList').innerHTML = all.map((ti, rank) => {
+        const t = S.teams[ti];
+        const rankIcon = rank === 0 ? '🥇' : rank === 1 ? '🥈' : rank === 2 ? '🥉' : `#${rank + 1}`;
+        const rankCls = rank === 0 ? 'r1' : rank === 1 ? 'r2' : rank === 2 ? 'r3' : '';
+        const isElim = S.eliminatedIdx.includes(ti);
+        const badge = isElim
+          ? '<span class="lb-badge elim">ELIMINATED</span>'
+          : '<span class="lb-badge adv">ADVANCING</span>';
+        return `<div class="lb-row ${rankCls}" style="animation-delay:${rank * .06}s">
+          <div class="lb-rank">${rankIcon}</div>
+          <div class="lb-name">${t.name}</div>
+          <div class="lb-score">${t.score}</div>
+          ${badge}
+        </div>`;
+      }).join('');
+
+      // Eliminated banner
+      const newElim = all.filter(ti => S.eliminatedIdx.includes(ti) &&
+        !all.slice(0, all.length).filter(i => !S.eliminatedIdx.includes(i)).includes(ti));
+      // Just show currently eliminated
+      const elimThisRound = S.eliminatedIdx;
+      if (elimThisRound.length) {
+        document.getElementById('elimBanner').style.display = 'block';
+        document.getElementById('elimBannerList').innerHTML = elimThisRound.map(ti => {
+          const t = S.teams[ti];
+          return `<div class="elim-row"><span style="font-size:1.1rem;">💀</span><span style="font-weight:600;">${t.name}</span><span style="margin-left:auto;font-family:var(--font-hd);color:var(--red);font-size:.85rem;">${t.score} pts</span></div>`;
+        }).join('');
+      } else {
+        document.getElementById('elimBanner').style.display = 'none';
+      }
+
+      // Hide next round if only 2 or fewer active
+      document.getElementById('nextRoundBtn').style.display = S.activeIdx.length >= 2 ? 'inline-flex' : 'none';
+    }
+
+    // ══════════════════════════════════════════
+    // NEXT ROUND
+    // ══════════════════════════════════════════
+    function setupNextRound() {
+      S.roundNo++;
+      S.questions = []; // require new upload
+      document.getElementById('roundNo').value = S.roundNo;
+      document.getElementById('roundName').value = '';
+      document.getElementById('uploadZone').classList.remove('has-file');
+      document.getElementById('uploadText').innerHTML = `
+    <div style="font-size:1.8rem;margin-bottom:8px;">📂</div>
+    <div class="hd-sm text-mid">Click to upload questions JSON</div>
+    <div class="mono text-dim" style="margin-top:5px;">Supports Regular MCQ & Rapid Fire formats</div>`;
+      document.getElementById('jsonStatus').style.display = 'none';
+      renderWiz('wiz5', 4);
+      goTo('setupRound');
+    }
+
+    // ══════════════════════════════════════════
+    // FINAL RESULTS
+    // ══════════════════════════════════════════
+    function showFinal() {
+      spawnConfetti();
+      const all = [...S.teams.keys()].sort((a, b) => S.teams[b].score - S.teams[a].score);
+      document.getElementById('finalLbList').innerHTML = all.map((ti, rank) => {
+        const t = S.teams[ti];
+        const rankIcon = rank === 0 ? '🥇' : rank === 1 ? '🥈' : rank === 2 ? '🥉' : `#${rank + 1}`;
+        const rankCls = rank === 0 ? 'r1' : rank === 1 ? 'r2' : rank === 2 ? 'r3' : '';
+        const isElim = S.eliminatedIdx.includes(ti);
+        const badge = isElim
+          ? '<span class="lb-badge elim">ELIMINATED</span>'
+          : `<span class="lb-badge adv">${rank === 0 ? '🏆 WINNER' : '✓'}</span>`;
+        return `<div class="lb-row ${rankCls}" style="animation-delay:${rank * .07}s">
+          <div class="lb-rank">${rankIcon}</div>
+          <div class="lb-name">${t.name}</div>
+          <div class="lb-score">${t.score}</div>
+          ${badge}
+        </div>`;
+      }).join('');
+      goTo('finalScreen');
+    }
+
+    function spawnConfetti() {
+      const colors = ['var(--gold)', 'var(--cyan)', 'var(--pink)', 'var(--green)', 'var(--amber)', '#fff'];
+      for (let i = 0; i < 80; i++) {
+        const d = document.createElement('div');
+        d.className = 'confetti-dot';
+        d.style.cssText = `
+      left:${Math.random() * 100}vw;
+      background:${colors[Math.floor(Math.random() * colors.length)]};
+      width:${4 + Math.random() * 8}px;
+      height:${4 + Math.random() * 8}px;
+      border-radius:${Math.random() > .5 ? '50%' : '2px'};
+      animation-duration:${2 + Math.random() * 3}s;
+      animation-delay:${Math.random() * 2}s;
+    `;
+        document.body.appendChild(d);
+        d.addEventListener('animationend', () => d.remove());
+      }
+    }
+
+    // ══════════════════════════════════════════
+    // INIT
+    // ══════════════════════════════════════════
+    renderWiz('wiz1', 0);
+  </script>
+</body>
+
+</html>
